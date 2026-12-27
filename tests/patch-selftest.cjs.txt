@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const code=fs.readFileSync(__dirname+'/td-recovery-patch.js','utf8'),groups=JSON.parse(code.match(/const groups = (\[.*?\]);\n/s)[1]);
+const scope={window:{}};vm.runInNewContext(code,scope);const patch=scope.window.tdPatchTeacherDesk;
+const marker='id="gwGrid"\n/* online: view-only copy */\n';
+const original=marker+groups.flat().map(([a])=>a).join('\n---\n');
+const modified=patch(original);
+for(const [a,b] of groups.flat()) assert(modified.includes(b),'substitution missing: '+a.slice(0,50));
+assert.equal(patch(modified),modified,'applying twice must be a no-op');
+assert.equal(patch('Teacher Desk '+original.replace(marker,'')),'Teacher Desk '+original.replace(marker,''),'non-Gaming content must be unchanged');
+const cloud=groups.find(g=>g.length===8);
+const drift=marker+cloud.map(([a])=>a).slice(1).join('\n');
+assert.equal(patch(drift),drift,'incomplete dependent cloud group must not partially patch');
+const duplicate=marker+groups[0][0][0]+'\n'+groups[0][0][0];
+assert.equal(patch(duplicate),duplicate,'ambiguous matches must be skipped');
+console.log(JSON.stringify({substitutions:groups.flat().length,syntheticFixture:'all substitutions present',idempotent:true,nonGamingUntouched:true,dependentGroupFailsClosed:true,duplicateMatchSkipped:true}));
