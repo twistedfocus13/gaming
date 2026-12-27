@@ -14,6 +14,16 @@
       const mobile = '<style id="gaming-compact-qa">@media(max-width:700px){body.gaming-room .w-tabs{flex-wrap:wrap}body.gaming-room .w-tab{flex:1 1 40%;min-width:0;padding:6px 8px}body.gaming-room .w-frame{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px}body.gaming-room .w-slot{width:38px;height:38px}body.gaming-room .w-weapons{gap:4px}}</style>';
       html = html.slice(0,headEnd) + mobile + html.slice(headEnd);
     }
+    // Keep visible snow alive when Gaming loses focus; pause it for genuinely hidden tabs.
+    if (!html.includes('id="gaming-live-snow"') && html.includes('</head>') && html.includes('</body>')) {
+      html = html.replace('</head>', "<style id=\"gaming-live-snow\">@media (prefers-reduced-motion: no-preference) { html.idle:not(.gaming-document-hidden) body.gaming-room .winter-snow span { animation-play-state: running !important; } }</style>" + '</head>');
+      html = html.replace('</body>', "<script id=\"gaming-snow-visibility\">(function(){if(!document.body || !document.body.classList.contains('gaming-room'))return;const sync=()=>document.documentElement.classList.toggle('gaming-document-hidden',document.hidden);document.addEventListener('visibilitychange',sync);sync();})();</script>" + '</body>');
+    }
+    // Remove only the three requested links inside Peeko's global header.
+    html = html.replace(/(<header class="top"[^>]*>[\s\S]*?<nav>)([\s\S]*?)(<\/nav>[\s\S]*?<\/header>)/, (_, start, nav, end) => {
+      const urls = new Set(['https://twistedfocus13.github.io/teacher-desk/', 'https://twistedfocus13.github.io/gaming/', 'https://twistedfocus13.github.io/job-search/workspace.html?view=personal']);
+      return start + nav.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>[\s\S]*?<\/a>/g, (link, href) => urls.has(href) ? '' : link) + end;
+    });
     return html;
   };
 })();
