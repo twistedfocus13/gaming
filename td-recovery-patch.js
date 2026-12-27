@@ -8,6 +8,12 @@
       if (!group.every(([before]) => { const i = html.indexOf(before); return i >= 0 && html.indexOf(before,i+before.length) < 0; })) continue;
       for (const [before,after] of group) { const i = html.indexOf(before); html = html.slice(0,i)+after+html.slice(i+before.length); }
     }
+    // Keep all four Character panel tabs visible and weapon slots inside the model at phone widths.
+    const headEnd = html.indexOf('</head>');
+    if (headEnd >= 0 && !html.includes('id="gaming-compact-qa"')) {
+      const mobile = '<style id="gaming-compact-qa">@media(max-width:700px){body.gaming-room .w-tabs{flex-wrap:wrap}body.gaming-room .w-tab{flex:1 1 40%;min-width:0;padding:6px 8px}body.gaming-room .w-frame{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px}body.gaming-room .w-slot{width:38px;height:38px}body.gaming-room .w-weapons{gap:4px}}</style>';
+      html = html.slice(0,headEnd) + mobile + html.slice(headEnd);
+    }
     return html;
   };
 })();

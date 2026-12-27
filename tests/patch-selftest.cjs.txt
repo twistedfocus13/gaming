@@ -12,4 +12,5 @@ const drift=marker+cloud.map(([a])=>a).slice(1).join('\n');
 assert.equal(patch(drift),drift,'incomplete dependent cloud group must not partially patch');
 const duplicate=marker+groups[0][0][0]+'\n'+groups[0][0][0];
 assert.equal(patch(duplicate),duplicate,'ambiguous matches must be skipped');
+const compacted=patch('<html><head></head><body class="gaming-room">'+original+'</body></html>');assert(compacted.includes('id="gaming-compact-qa"'));assert.equal(patch(compacted),compacted);
 console.log(JSON.stringify({substitutions:groups.flat().length,syntheticFixture:'all substitutions present',idempotent:true,nonGamingUntouched:true,dependentGroupFailsClosed:true,duplicateMatchSkipped:true}));
